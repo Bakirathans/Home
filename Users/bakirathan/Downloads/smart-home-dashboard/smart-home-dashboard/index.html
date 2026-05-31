@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Smart Home Safety — Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Background grid -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <span class="logo-icon">⬡</span>
+      <span class="logo-text">SAFE<span class="accent">NEST</span></span>
+    </div>
+    <div class="header-right">
+      <div class="status-dot" id="connStatus"></div>
+      <span class="status-label" id="connLabel">Connecting…</span>
+      <div class="last-updated">Last sync: <span id="lastSync">—</span></div>
+    </div>
+  </header>
+
+  <!-- Hero Row -->
+  <section class="hero-row">
+    <div class="hero-title">
+      <h1>Safety<br/><em>Command</em><br/>Centre</h1>
+      <p class="subtitle">ESP32 · Real-time Firebase · 4 Sensors</p>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-pill" id="alertCount">
+        <span class="pill-num">0</span>
+        <span class="pill-label">Active Alerts</span>
+      </div>
+      <div class="stat-pill safe" id="systemStatus">
+        <span class="pill-num">OK</span>
+        <span class="pill-label">System Status</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sensor Grid -->
+  <main class="sensor-grid">
+
+    <!-- Water Level Card -->
+    <div class="card card--water" id="cardWater">
+      <div class="card-badge">ULTRASONIC</div>
+      <div class="card-icon-wrap">
+        <svg class="card-icon" viewBox="0 0 64 64"><path d="M32 8 C32 8 12 28 12 40 C12 52 21 58 32 58 C43 58 52 52 52 40 C52 28 32 8 32 8Z" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M20 42 Q26 38 32 42 Q38 46 44 42" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </div>
+      <h2 class="card-title">Water Level</h2>
+      <div class="card-value" id="waterDistance">—</div>
+      <div class="card-unit">cm from sensor</div>
+      <div class="tank-bar-wrap">
+        <div class="tank-bar"><div class="tank-fill" id="tankFill"></div></div>
+        <span class="tank-label" id="tankLabel">—</span>
+      </div>
+      <div class="card-chip" id="motorChip">Motor: —</div>
+    </div>
+
+    <!-- PIR Motion Card -->
+    <div class="card card--pir" id="cardPir">
+      <div class="card-badge">PIR</div>
+      <div class="card-icon-wrap">
+        <svg class="card-icon" viewBox="0 0 64 64"><circle cx="32" cy="20" r="8" stroke="currentColor" stroke-width="2.5" fill="none"/><path d="M16 52 C16 40 48 40 48 52" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="32" cy="20" r="16" stroke="currentColor" stroke-width="1" fill="none" stroke-dasharray="4 4" opacity="0.5"/></svg>
+      </div>
+      <h2 class="card-title">Motion Sensor</h2>
+      <div class="card-value" id="pirStatus">—</div>
+      <div class="card-unit">PIR detection state</div>
+      <div class="motion-pulse" id="motionPulse"></div>
+      <div class="card-chip" id="pirChip">Yellow LED: —</div>
+    </div>
+
+    <!-- Gas Analog Card -->
+    <div class="card card--gas" id="cardGas">
+      <div class="card-badge">MQ SENSOR</div>
+      <div class="card-icon-wrap">
+        <svg class="card-icon" viewBox="0 0 64 64"><rect x="22" y="28" width="20" height="20" rx="3" stroke="currentColor" stroke-width="2.5" fill="none"/><path d="M28 28 L28 20 C28 16 36 16 36 20 L36 28" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M26 16 Q22 10 26 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M32 14 Q28 8 32 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M38 16 Q34 10 38 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </div>
+      <h2 class="card-title">Gas Level</h2>
+      <div class="card-value" id="gasValue">—</div>
+      <div class="card-unit">analog ADC value (0–4095)</div>
+      <div class="gas-meter-wrap">
+        <div class="gas-meter"><div class="gas-fill" id="gasFill"></div></div>
+        <div class="gas-ticks"><span>0</span><span>500</span><span>2000</span><span>4095</span></div>
+      </div>
+      <div class="card-chip" id="gasChip">Status: —</div>
+    </div>
+
+    <!-- Gas Digital Card -->
+    <div class="card card--danger" id="cardDanger">
+      <div class="card-badge">COMPARATOR</div>
+      <div class="card-icon-wrap">
+        <svg class="card-icon" viewBox="0 0 64 64"><path d="M32 8 L54 48 H10 Z" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linejoin="round"/><line x1="32" y1="24" x2="32" y2="36" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="42" r="2.5" fill="currentColor"/></svg>
+      </div>
+      <h2 class="card-title">Danger Alert</h2>
+      <div class="card-value" id="dangerStatus">—</div>
+      <div class="card-unit">LM741 comparator output</div>
+      <div class="alarm-visual" id="alarmVisual">
+        <div class="alarm-ring r1"></div>
+        <div class="alarm-ring r2"></div>
+        <div class="alarm-ring r3"></div>
+        <span class="alarm-icon">🔔</span>
+      </div>
+      <div class="card-chip" id="dangerChip">Buzzer + Red LED: —</div>
+    </div>
+
+  </main>
+
+  <!-- Activity Log -->
+  <section class="log-section">
+    <h3 class="log-title">◈ Activity Log</h3>
+    <div class="log-scroll" id="logScroll">
+      <div class="log-empty">Waiting for sensor data…</div>
+    </div>
+  </section>
+
+  <footer>
+    <span>SafeNest Dashboard · ESP32 + Firebase RTDB</span>
+    <span>flutter-5e721-default-rtdb.firebaseio.com</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
